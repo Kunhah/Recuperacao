@@ -1,8 +1,15 @@
 """Fases 1 e 2: gráficos (salvos em outputs/)."""
 
-# TODO Fase 1: no mínimo 3 gráficos (ex.: barras do alvo `cancelou`, histogramas, heatmap de Pearson)
-# TODO Fase 2: boxplots das variáveis explicativas para identificar outliers
 
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
+from pathlib import Path
+from matplotlib.patches import Patch
+
+PASTA_SAIDA = Path('outputs')
+CORES = {'Ativo': '#1f77b4', 'Cancelado': '#d62728'}
+COLUNAS = ['meses_contrato', 'valor_mensal', 'valor_total']
 
 def salvar(nome):
     """Salva a figura atual em outputs/<nome>.png e a fecha."""

@@ -1,17 +1,20 @@
 """Fases 3 a 7: feature engineering, divisão, escala e modelos."""
 
-# TODO Fase 3: nova coluna numérica (sugestão: gasto_medio_mensal = valor_total / meses_contrato)
-#              atenção: nulos já tratados e divisão por zero
-# TODO Fase 4: separar X e y (tirar id_cliente e cancelou do X), split 80/20 com stratify=y,
-#              SMOTE ou RandomUnderSampler SÓ no treino
-# TODO Fase 5: StandardScaler só para o KNN (fit_transform no treino, transform no teste)
-# TODO Fase 6: KNN com >= 3 valores ímpares de K; árvore com >= 3 max_depth; acurácia treino e teste
-# TODO Fase 7: acurácia no teste do melhor KNN e da melhor árvore e comparação
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from imblearn.over_sampling import SMOTE
+
+COLUNAS_EXCLUIR = ['id_cliente', 'cancelou']
+COLUNAS_CONTINUAS = ['meses_contrato', 'valor_mensal', 'valor_total', 'gasto_medio_mensal'] 
 
 def gasto_medio_mensal(df: pd.DataFrame):
     """Cria a coluna gasto_medio_mensal = valor_total / meses_contrato, trata nulos e divisão por zero."""
     df = df.copy()
     df['gasto_medio_mensal'] = df['valor_total'] / df['meses_contrato']
+    df['gasto_medio_mensal'] = df['gasto_medio_mensal'].fillna(0)  # O cálculo 0/0 gera NaN, então substituímos por 0, até porque isso daria problema na hora do SMOTE
     return df
 
 
@@ -27,10 +30,16 @@ def dividir_e_balancear(df: pd.DataFrame):
         X, y, test_size=0.20, stratify=y, random_state=42
     )
 
-    # Também foi sugerido pela IA usar SMOTE para balancear o conjunto de treino, não realizei o SMOTE pois acho que foge do escopo
-    print('\nDistribuição do alvo')
+    print('\nDistribuição do alvo antes do SMOTE')
     print(y_treino.value_counts().to_string())
-    print(f'Tamanho do treino {len(X_treino)}')
+    print(f'Tamanho do treino antes do SMOTE: {len(X_treino)}')
+
+    # SMOTE, uma forma de balancear as colunas de treino por meio da criação de novos exemplos sintéticos, não é aplicado no teste para que o modelo seja avaliado com dados reais
+    X_treino, y_treino = SMOTE(random_state=42).fit_resample(X_treino, y_treino)
+
+    print('\nDistribuição do alvo após o SMOTE')
+    print(y_treino.value_counts().to_string())
+    print(f'Tamanho do treino após o SMOTE: {len(X_treino)}')
 
     return X_treino, X_teste, y_treino, y_teste
 

@@ -74,7 +74,7 @@ def plotar_heatmap(df):
     sns.heatmap(corr, annot=True, fmt='.2f', cmap='RdBu_r',
                 center=0, vmin=-1, vmax=1,
                 square=True, linewidths=0.5, ax=ax)
-    ax.set_title('Correlação de Pearson — COLUNAS × cancelou')
+    ax.set_title('Correlação de Pearson: variáveis numéricas × cancelou')
     plt.tight_layout()
     salvar('heatmap_correlacao')
 
